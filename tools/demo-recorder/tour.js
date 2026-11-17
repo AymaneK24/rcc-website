@@ -101,7 +101,7 @@
     if (!embedded) {
       document.body.prepend(el('div', { class: 'rcc-banner' },
         el('span', {}, 'Interactive demo of Root Cause Console with sample data. It’s the real interface; nothing you change is saved.'),
-        el('a', { href: '../' }, 'Back to the site')));
+        el('a', { href: '/' }, 'Back to the site')));
     }
     if (!location.hash || location.hash === '#/' || location.hash === '#') location.hash = STEPS[step].hash;
     render();

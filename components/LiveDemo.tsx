@@ -36,10 +36,10 @@ export default function LiveDemo() {
         <div className="browser-bar">
           <span className="dots" aria-hidden="true"><i /><i /><i /></span>
           <span className="browser-url">rootcause.kestrelle.example</span>
-          <a className="browser-open" href={`/demo/?step=${step}`} target="_blank" rel="noopener">Open full screen</a>
+          <a className="browser-open" href={`/demo/index.html?step=${step}`} target="_blank" rel="noopener">Open full screen</a>
         </div>
         {load ? (
-          <iframe key={step} src={`/demo/?embed=1&step=${step}`} title="Root Cause Console live demo" loading="lazy" />
+          <iframe key={step} src={`/demo/index.html?embed=1&step=${step}`} title="Root Cause Console live demo" loading="lazy" />
         ) : (
           <div className="browser-placeholder">Loading the demo</div>
         )}
