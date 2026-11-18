@@ -1,11 +1,10 @@
-import CopyButton from "@/components/CopyButton";
 import FlutedGlass from "@/components/FlutedGlass";
-import { ArrowOut, Check, GitHubIcon, LineIcon, Logo } from "@/components/icons";
+import { ArrowOut, Check, LineIcon, Logo } from "@/components/icons";
 import LiveDemo from "@/components/LiveDemo";
 import Nav from "@/components/Nav";
 import QuickstartTabs from "@/components/QuickstartTabs";
 import Terminal from "@/components/Terminal";
-import { docs, INSTALL_ONE_LINER, REPO_URL } from "@/lib/site";
+import { docs, REPO_URL } from "@/lib/site";
 
 const FEATURES: { icon: string; title: string; text: string; size?: "feature" | "wide" }[] = [
   { icon: "signals", size: "feature", title: "Golden signals at a glance", text: "Latency, traffic, errors, and saturation for every service, including Spring, NGINX ingress, JVM, container, database, and queue metrics when they exist." },
@@ -76,21 +75,11 @@ export default function Home() {
         <div className="hero" id="top">
           <FlutedGlass preset="hero" />
           <div className="wrap">
-            <h1>Ask why it broke. Get the evidence.</h1>
-            <p className="lede">Root Cause Console is an open-source AI SRE agent that runs on your own servers. It watches Prometheus, Loki, and Kubernetes, investigates incidents with read-only tools, and checks every answer against your data before you see it.</p>
+            <h1>Ask why it broke and get the evidence</h1>
+            <p className="lede">An open-source AI SRE agent that runs on your own servers. It investigates incidents in Prometheus, Loki, and Kubernetes with read-only tools, and checks every answer against your data before you see it.</p>
             <div className="hero-actions">
               <a className="btn btn-primary" href="#quickstart">Get started</a>
               <a className="btn btn-ghost" href="#demo">Try the live demo</a>
-              <a className="btn btn-ghost" href={REPO_URL}><GitHubIcon />View on GitHub</a>
-            </div>
-            <div className="install">
-              <code><span className="prompt">$</span>{INSTALL_ONE_LINER}</code>
-              <CopyButton text={INSTALL_ONE_LINER} />
-            </div>
-            <div className="badges">
-              <span><i />Apache License 2.0</span>
-              <span><i />Self-hosted, your data stays with you</span>
-              <span><i />Read-only by design</span>
             </div>
           </div>
         </div>
@@ -187,7 +176,7 @@ export default function Home() {
                 {CHECKS.map((c) => (
                   <li key={c.title} className={c.warn ? "warn" : undefined}>
                     {c.warn ? (
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 8v5M12 16.5v.5" /><circle cx="12" cy="12" r="8.5" /></svg>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 8v5M12 16.5v.5" /><circle cx="12" cy="12" r="8.5" /></svg>
                     ) : <Check />}
                     <div><b>{c.title}</b><span>{c.text}</span></div>
                   </li>
@@ -214,7 +203,7 @@ export default function Home() {
         <section id="quickstart">
           <div className="wrap qs">
             <div>
-              <h2>Running in five minutes</h2>
+              <h2>Run it on your own server</h2>
               <p className="lede">You need a server with Docker. The setup script asks a few questions, writes your secrets, and prints your first password.</p>
               <p className="lede">Want to see it find a real failure? Apply the shop simulation to any cluster and ask why payment is crash-looping.</p>
             </div>
@@ -259,11 +248,10 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Final band */}
+        {/* Final call to action */}
         <div className="band">
-          <FlutedGlass preset="band" />
-          <div className="wrap">
-            <h2>Find the cause before the next page.</h2>
+          <div className="wrap band-in">
+            <h2>Find the cause before the next page</h2>
             <div className="hero-actions">
               <a className="btn btn-primary" href="#quickstart">Get started</a>
               <a className="btn btn-ghost" href={REPO_URL}>Star on GitHub</a>

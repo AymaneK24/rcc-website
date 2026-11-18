@@ -59,14 +59,14 @@ export default function Nav() {
             {stars && <span data-stars>{stars}</span>}
           </a>
           <button className="icon-btn" type="button" aria-label="Switch between light and dark" onClick={toggleTheme}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
               <circle cx="12" cy="12" r="4.2" />
               <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
             </svg>
           </button>
           <a className="btn btn-primary" href="#quickstart">Get started</a>
           <button className="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded={open} aria-controls="nav-links" onClick={() => setOpen((o) => !o)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           </button>
         </div>
       </div>

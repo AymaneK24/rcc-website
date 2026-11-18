@@ -6,15 +6,20 @@ import { isDark, THEME_EVENT } from "./theme";
 type Spot = [x: number, y: number, radius: number];
 type Preset = { signal: boolean; phase?: number; spots: Spot[] };
 
-const PRESETS: Record<"hero" | "band", Preset> = {
-  hero: { signal: true, spots: [[0.32, 0.25, 0.55], [0.6, 0.62, 0.5], [0.8, 0.34, 0.42], [0.95, 0.85, 0.4], [0.15, 0.75, 0.45]] },
-  band: { signal: false, phase: 9000, spots: [[0.7, 0.3, 0.6], [0.45, 0.7, 0.5], [0.92, 0.55, 0.45], [0.2, 0.2, 0.4], [0.6, 0.1, 0.4]] },
+// Where the trace ends: the newest reading, the spike, marked with the red dot from the logo.
+const PEAK_X = 0.76;
+const PEAK_Y = 0.3;
+
+// Light fields sit around the spike: steel and ink for the night shift, one red field behind the incident.
+const PRESETS: Record<"hero", Preset> = {
+  hero: { signal: true, spots: [[0.66, 0.56, 0.5], [0.92, 0.18, 0.42], [PEAK_X, PEAK_Y, 0.26], [0.5, 0.9, 0.46], [0.3, 0.25, 0.5]] },
 };
 
 /*
  * Fluted (reeded) glass.
- * 1. A low-resolution scene is painted: soft color fields in the console's palette, plus a
- *    glowing metric line with a latency spike. Upscaling the scene blurs it for free.
+ * 1. A low-resolution scene is painted: still fields of steel and ink, one red field behind the
+ *    incident, plus a metric trace that rises to a spike and ends in the logo's red dot.
+ *    Upscaling the scene blurs it for free. Only the trace's small noise moves, slowly.
  * 2. The scene is cut into vertical ribs, 24 to 40 px wide. Each rib is rebuilt from thin
  *    slices that sample a wider strip behind it, magnified toward the edges the way a reeded
  *    lens bends light, and each rib is stretched a little in height.
@@ -29,7 +34,7 @@ class Flute {
   private shade!: HTMLCanvasElement;
   private w = 0; private h = 0; private dpr = 1; private rib = 32; private scale = 6;
   private t: number; private last = 0; private visible = true; private running = false; private stopped = false;
-  private base = "#141518"; private fields: [string, number][] = []; private lineColor = "#fff";
+  private base = "#0e1015"; private fields: [string, number][] = []; private lineColor = "#eef0f5"; private dotColor = "#e5484d";
   private ro: ResizeObserver; private io: IntersectionObserver;
 
   constructor(private host: HTMLElement, private opts: Preset, private reduce: boolean) {
@@ -58,11 +63,13 @@ class Flute {
 
   recolor() {
     const dark = isDark();
-    this.base = dark ? "#141518" : "#dfe1e8";
+    this.base = dark ? "#0e1015" : "#e9ecf2";
+    // [color, strength], in the order of the preset's spots
     this.fields = dark
-      ? [["#3987e5", 0.95], ["#9085e9", 0.9], ["#e5484d", 1], ["#d95926", 0.85], ["#2a78d6", 0.7]]
-      : [["#5b9cf0", 0.9], ["#a79cf5", 0.85], ["#f0666b", 0.9], ["#f08a57", 0.8], ["#7fb2f5", 0.7]];
-    this.lineColor = dark ? "rgba(255,255,255,.95)" : "rgba(255,255,255,1)";
+      ? [["#3a4762", 1], ["#2b3550", 0.9], ["#e5484d", 0.62], ["#40506e", 0.7], ["#1e2536", 0.8]]
+      : [["#c3cbdb", 1], ["#b4bed2", 0.9], ["#f3b3b5", 0.8], ["#cdd4e2", 0.8], ["#dde2eb", 0.8]];
+    this.lineColor = dark ? "#eef0f5" : "#111827";
+    this.dotColor = dark ? "#e5484d" : "#c9262d";
     this.draw();
   }
 
@@ -99,37 +106,44 @@ class Flute {
     s.globalCompositeOperation = dark ? "lighter" : "source-over";
     this.fields.forEach(([col, a], i) => {
       const sp = this.opts.spots[i % this.opts.spots.length];
-      const x = (sp[0] + Math.sin(t * 0.00011 * (i + 1) + i) * 0.06) * W;
-      const y = (sp[1] + Math.cos(t * 0.00009 * (i + 2) + i * 2) * 0.08) * H;
+      const x = sp[0] * W;
+      const y = sp[1] * H;
       const r = sp[2] * Math.max(W, H);
       const g = s.createRadialGradient(x, y, 0, x, y, r);
       g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)");
-      s.globalAlpha = a * 0.8; s.fillStyle = g; s.fillRect(0, 0, W, H);
+      s.globalAlpha = a * (dark ? 0.8 : 0.9); s.fillStyle = g; s.fillRect(0, 0, W, H);
     });
     s.globalAlpha = 1; s.globalCompositeOperation = "source-over";
   }
 
-  /** The incident: a steady metric line that spikes. Drawn sharp, then refracted with the rest. */
+  /**
+   * The incident: a metric trace that runs steady, rises sharply, and ends at the newest reading, the red dot,
+   * like the logo. Drawn sharp, then refracted with the rest. Only the small noise moves.
+   */
   private paintSignal(ctx: CanvasRenderingContext2D, t: number) {
     if (!this.opts.signal) return;
-    const W = this.w, H = this.h, base = H * 0.6, amp = H * 0.3;
-    const shift = (t * 0.018) % W;
+    const W = this.w, H = this.h, base = H * 0.66, peak = H * PEAK_Y, endX = W * PEAK_X;
+    const level = (x: number) => {
+      const u = x / endX;                                        // 0 at the left edge, 1 at the newest reading
+      const rise = Math.pow(Math.max(0, (u - 0.8) / 0.2), 2.2);  // the last fifth climbs to the spike
+      const bump = Math.exp(-Math.pow((u - 0.62) / 0.03, 2)) * 0.12;
+      const noise = (Math.sin(x * 0.045 + t * 0.0006) * 0.02 + Math.sin(x * 0.013 + 1.3) * 0.03) * (1 - rise);
+      return base - (base - peak) * (rise + bump + noise);
+    };
     ctx.save();
-    if (W < 700) ctx.globalAlpha = 0.4;
-    ctx.lineWidth = 3; ctx.lineJoin = "round";
-    const fade = ctx.createLinearGradient(W * 0.5, 0, W * 0.66, 0); // keeps the line off the copy
-    fade.addColorStop(0, "rgba(255,255,255,0)"); fade.addColorStop(1, this.lineColor);
+    if (W < 700) ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 2.5; ctx.lineJoin = "round"; ctx.lineCap = "round";
+    const fade = ctx.createLinearGradient(W * 0.44, 0, W * 0.62, 0); // keeps the trace off the copy
+    fade.addColorStop(0, "rgba(0,0,0,0)"); fade.addColorStop(1, this.lineColor);
     ctx.strokeStyle = fade;
-    ctx.shadowColor = "#ff6b70"; ctx.shadowBlur = 28;
     ctx.beginPath();
-    for (let x = -20; x <= W + 20; x += 8) {
-      const u = ((x + shift) % W) / W;
-      const spike = Math.exp(-Math.pow((u - 0.74) / 0.035, 2)) + Math.exp(-Math.pow((u - 0.8) / 0.02, 2)) * 0.45;
-      const noise = Math.sin(x * 0.045 + t * 0.001) * 0.025 + Math.sin(x * 0.013) * 0.04;
-      const y = base - (spike + noise) * amp;
-      if (x === -20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    for (let x = -20; x <= endX; x += 6) {
+      if (x === -20) ctx.moveTo(x, level(x)); else ctx.lineTo(x, level(x));
     }
+    ctx.lineTo(endX, level(endX));
     ctx.stroke();
+    ctx.fillStyle = this.dotColor;
+    ctx.beginPath(); ctx.arc(endX, level(endX), Math.max(7, Math.min(12, W / 120)), 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
@@ -151,7 +165,7 @@ class Flute {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const rib = this.rib * dpr, H = canvas.height, slices = 8, sliceW = rib / slices;
     for (let x0 = 0, i = 0; x0 < canvas.width; x0 += rib, i++) {
-      const stretch = 1.06 + 0.06 * Math.sin(i * 1.7 + t * 0.0004);
+      const stretch = 1.06 + 0.06 * Math.sin(i * 1.7); // fixed per rib, so the glass itself stays still
       const dy = -(stretch - 1) * H * (0.5 + 0.25 * Math.sin(i * 2.3));
       for (let k = 0; k < slices; k++) {
         const u = ((k + 0.5) / slices) * 2 - 1;
@@ -162,7 +176,7 @@ class Flute {
       }
       ctx.drawImage(this.shade, 0, 0, this.shade.width, 1, x0, 0, rib, H);
     }
-    ctx.fillStyle = isDark() ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.6)";
+    ctx.fillStyle = isDark() ? "rgba(238,240,245,.14)" : "rgba(255,255,255,.7)";
     for (let x0 = rib; x0 < canvas.width; x0 += rib) ctx.fillRect(Math.round(x0) - 1, 0, Math.max(1, dpr * 0.75), H);
   }
 
@@ -173,14 +187,15 @@ class Flute {
     this.running = true;
     const step = (now: number) => {
       if (!this.visible || this.stopped) { this.running = false; return; }
-      if (now - this.last > 33) { this.t += now - (this.last || now); this.last = now; this.frame(this.t); }
+      // The trace moves slowly, so 15 frames a second is enough.
+      if (now - this.last > 66) { this.t += now - (this.last || now); this.last = now; this.frame(this.t); }
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   }
 }
 
-export default function FlutedGlass({ preset }: { preset: "hero" | "band" }) {
+export default function FlutedGlass({ preset }: { preset: "hero" }) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
