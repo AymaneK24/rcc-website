@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -13,21 +14,29 @@ export const metadata: Metadata = {
   keywords: ["AI SRE agent", "root cause analysis", "incident response", "Prometheus", "Loki", "Kubernetes", "open source", "self-hosted", "observability"],
   authors: [{ name: "Aymane KENBOUCH", url: "https://github.com/AymaneK24" }],
   alternates: { canonical: "/" },
-  icons: { icon: "/favicon.svg" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
+  },
+  manifest: "/site.webmanifest",
   openGraph: {
     type: "website",
     url: SITE_URL,
     siteName: "Root Cause Console",
     title: "Root Cause Console: the open-source AI SRE agent",
     description,
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Root Cause Console: ask why it broke and get the evidence" }],
   },
-  twitter: { card: "summary", title: "Root Cause Console", description },
+  twitter: { card: "summary_large_image", title: "Root Cause Console", description, images: ["/og.png"] },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#141518" },
-    { media: "(prefers-color-scheme: light)", color: "#ecedf0" },
+    { media: "(prefers-color-scheme: dark)", color: "#08090c" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f8fa" },
   ],
 };
 
@@ -35,17 +44,12 @@ export const viewport: Viewport = {
 const themeScript = `try{var t=localStorage.getItem('rcc-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // Self-hosted Geist (SIL OFL 1.1), declared in globals.css with font-display: swap.
+  preload("/fonts/Geist-Variable.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap"
-        />
       </head>
       <body>
         <a className="skip" href="#main">Skip to content</a>

@@ -34,7 +34,7 @@ class Flute {
   private shade!: HTMLCanvasElement;
   private w = 0; private h = 0; private dpr = 1; private rib = 32; private scale = 6;
   private t: number; private last = 0; private visible = true; private running = false; private stopped = false;
-  private base = "#0e1015"; private fields: [string, number][] = []; private lineColor = "#eef0f5"; private dotColor = "#e5484d";
+  private base = "#08090c"; private fields: [string, number][] = []; private lineColor = "#eef0f5"; private dotColor = "#e5484d";
   private ro: ResizeObserver; private io: IntersectionObserver;
 
   constructor(private host: HTMLElement, private opts: Preset, private reduce: boolean) {
@@ -63,12 +63,12 @@ class Flute {
 
   recolor() {
     const dark = isDark();
-    this.base = dark ? "#0e1015" : "#e9ecf2";
+    this.base = dark ? "#08090c" : "#eef0f4";
     // [color, strength], in the order of the preset's spots
     this.fields = dark
-      ? [["#3a4762", 1], ["#2b3550", 0.9], ["#e5484d", 0.62], ["#40506e", 0.7], ["#1e2536", 0.8]]
-      : [["#c3cbdb", 1], ["#b4bed2", 0.9], ["#f3b3b5", 0.8], ["#cdd4e2", 0.8], ["#dde2eb", 0.8]];
-    this.lineColor = dark ? "#eef0f5" : "#111827";
+      ? [["#2f3a52", 1], ["#232b40", 0.9], ["#e5484d", 0.6], ["#36435e", 0.7], ["#161b28", 0.8]]
+      : [["#c9d0de", 1], ["#bcc5d6", 0.9], ["#f5a9ac", 0.85], ["#d3d9e5", 0.8], ["#e3e7ee", 0.8]];
+    this.lineColor = dark ? "#eef0f4" : "#0d1117";
     this.dotColor = dark ? "#e5484d" : "#c9262d";
     this.draw();
   }

@@ -1,7 +1,8 @@
 import FlutedGlass from "@/components/FlutedGlass";
-import { ArrowOut, Check, LineIcon, Logo } from "@/components/icons";
+import { ArrowOut, Icon, Logo } from "@/components/icons";
 import LiveDemo from "@/components/LiveDemo";
 import Nav from "@/components/Nav";
+import Reveal from "@/components/Reveal";
 import QuickstartTabs from "@/components/QuickstartTabs";
 import Terminal from "@/components/Terminal";
 import { docs, REPO_URL } from "@/lib/site";
@@ -19,6 +20,20 @@ const FEATURES: { icon: string; title: string; text: string; size?: "feature" | 
   { icon: "lock", size: "wide", title: "Your server, your keys", text: "Each installation belongs to one company, with its own database and secrets. Run the model on your own hardware with Ollama and nothing leaves your network." },
 ];
 
+const DOES = [
+  "Reads metrics, logs, and cluster state every few seconds",
+  "Turns them into a short list of problems: firing alerts, crash loops, out-of-memory kills, failed rollouts",
+  "Investigates with up to 10 read-only queries and writes the root cause with evidence",
+  "Alerts your team on Slack, Teams, Google Chat, or email",
+];
+
+const NEVER = [
+  "Write to your systems: there's no code that can",
+  "Run commands: runbooks are steps for people",
+  "Put action buttons in alert messages",
+  "Read Kubernetes Secrets",
+];
+
 const STEPS = [
   ["Your question goes with the live context", "The model starts with what's wrong right now: problems with their diagnosis, firing alerts, down targets, golden signals, and recent deployments."],
   ["The console gathers the first evidence", "Before the model starts, it runs the obvious queries itself: a crashing pod's error lines, its Kubernetes description, the chart of a signal out of range."],
@@ -33,6 +48,8 @@ const CHECKS: { title: string; text: string; warn?: boolean }[] = [
   { title: "A competing explanation is required", text: "The full report has to say what else could explain it, and why it's less likely." },
   { title: "“Unknown” is an accepted answer", text: "When the evidence isn't there, the model is allowed to say so, and you're warned when an answer ignores an active problem.", warn: true },
 ];
+
+const INTEGRATION_ICONS = ["metrics", "logs", "models", "bell", "key"];
 
 const INTEGRATIONS: [string, string[]][] = [
   ["Metrics", ["Prometheus", "Amazon Managed Prometheus", "Azure Managed Prometheus", "Google Managed Prometheus", "Amazon CloudWatch", "Azure Monitor"]],
@@ -74,6 +91,7 @@ export default function Home() {
         {/* Hero */}
         <div className="hero" id="top">
           <FlutedGlass preset="hero" />
+          <div className="hero-grid" aria-hidden="true" />
           <div className="wrap">
             <h1>Ask why it broke and get the evidence</h1>
             <p className="lede">An open-source AI SRE agent that runs on your own servers. It investigates incidents in Prometheus, Loki, and Kubernetes with read-only tools, and checks every answer against your data before you see it.</p>
@@ -94,29 +112,27 @@ export default function Home() {
 
         {/* Read-only promise */}
         <section id="why">
-          <div className="wrap promise-grid">
-            <div>
+          <div className="wrap" data-reveal>
+            <div className="promise-head">
               <h2>An on-call engineer that looks at everything and touches nothing.</h2>
+              <div>
               <p className="lede">At 3am, the hard part isn&apos;t fixing the problem. It&apos;s finding it across dashboards, logs, and pods. Root Cause Console does that search for you: it keeps a live list of what&apos;s wrong, and when you ask why, an AI model works through your systems the way an SRE would.</p>
               <p className="lede">It&apos;s an agent with a person in the loop. It can read every source you connect. People decide what to change.</p>
+              </div>
             </div>
             <div className="ledger">
-              <div>
-                <h3><i />What it does</h3>
+              <div className="does">
+                <span className="tag"><Icon name="eye" /></span>
+                <h3>What it does</h3>
                 <ul>
-                  <li>Reads metrics, logs, and cluster state every few seconds</li>
-                  <li>Turns them into a short list of problems: firing alerts, crash loops, out-of-memory kills, failed rollouts</li>
-                  <li>Investigates with up to 10 read-only queries and writes the root cause with evidence</li>
-                  <li>Alerts your team on Slack, Teams, Google Chat, or email</li>
+                  {DOES.map((d) => <li key={d}><Icon name="check" strokeWidth={2.25} /><span>{d}</span></li>)}
                 </ul>
               </div>
-              <div>
-                <h3><i />What it never does</h3>
+              <div className="never">
+                <span className="tag"><Icon name="shield" /></span>
+                <h3>What it never does</h3>
                 <ul>
-                  <li>Write to your systems: there&apos;s no code that can</li>
-                  <li>Run commands: runbooks are steps for people</li>
-                  <li>Put action buttons in alert messages</li>
-                  <li>Read Kubernetes Secrets</li>
+                  {NEVER.map((d) => <li key={d}><Icon name="x" strokeWidth={2.25} /><span>{d}</span></li>)}
                 </ul>
               </div>
             </div>
@@ -125,7 +141,7 @@ export default function Home() {
 
         {/* Live demo */}
         <section id="demo">
-          <div className="wrap">
+          <div className="wrap" data-reveal>
             <h2>See it from the inside</h2>
             <p className="lede">This is the real console, not screenshots. Click around: a database upgrade has just broken payments at Kestrelle, a sample online shop. Open the investigation, check the evidence, or ask your own question and watch the agent work.</p>
             <LiveDemo />
@@ -135,7 +151,7 @@ export default function Home() {
 
         {/* How an investigation runs */}
         <section id="how">
-          <div className="wrap">
+          <div className="wrap" data-reveal>
             <h2>How an investigation runs</h2>
             <p className="lede">Ask in plain words. The model chooses what to check, reads the results, and decides the next step, and you watch every call as it happens.</p>
             <div className="investigate-grid">
@@ -149,12 +165,12 @@ export default function Home() {
 
         {/* Features */}
         <section id="features">
-          <div className="wrap">
+          <div className="wrap" data-reveal>
             <h2>Everything an SRE team needs around the agent</h2>
             <div className="caps">
               {FEATURES.map((f) => (
                 <div key={f.title} className={`cap${f.size ? ` ${f.size}` : ""}`}>
-                  <LineIcon name={f.icon} />
+                  <span className="ic"><Icon name={f.icon} /></span>
                   <h3>{f.title}</h3>
                   <p>{f.text}</p>
                 </div>
@@ -165,7 +181,7 @@ export default function Home() {
 
         {/* Answer checks */}
         <section id="checks">
-          <div className="wrap checks">
+          <div className="wrap checks" data-reveal>
             <div>
               <h2>Every answer is checked before you trust it</h2>
               <p className="lede">AI models are confident even when they&apos;re wrong. So after the model answers, the console checks its work against your real systems and tells you what didn&apos;t hold up.</p>
@@ -175,9 +191,7 @@ export default function Home() {
               <ul>
                 {CHECKS.map((c) => (
                   <li key={c.title} className={c.warn ? "warn" : undefined}>
-                    {c.warn ? (
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 8v5M12 16.5v.5" /><circle cx="12" cy="12" r="8.5" /></svg>
-                    ) : <Check />}
+                    <span className="mark">{c.warn ? <Icon name="alertCircle" strokeWidth={2} /> : <Icon name="check" strokeWidth={2.25} />}</span>
                     <div><b>{c.title}</b><span>{c.text}</span></div>
                   </li>
                 ))}
@@ -188,12 +202,12 @@ export default function Home() {
 
         {/* Integrations */}
         <section id="integrations">
-          <div className="wrap">
+          <div className="wrap" data-reveal>
             <h2>Connect what you already have</h2>
             <p className="lede">Tools are offered to the model only for what&apos;s connected. Logs or a cluster work on their own, without any metric source.</p>
             <div className="integrations">
-              {INTEGRATIONS.map(([group, items]) => (
-                <div key={group}><h3>{group}</h3><ul className="chips">{items.map((i) => <li key={i}>{i}</li>)}</ul></div>
+              {INTEGRATIONS.map(([group, items], i) => (
+                <div key={group}><div className="ih"><span><Icon name={INTEGRATION_ICONS[i]} /></span><h3>{group}</h3></div><ul className="chips">{items.map((i) => <li key={i}>{i}</li>)}</ul></div>
               ))}
             </div>
           </div>
@@ -201,7 +215,7 @@ export default function Home() {
 
         {/* Quick start */}
         <section id="quickstart">
-          <div className="wrap qs">
+          <div className="wrap qs" data-reveal>
             <div>
               <h2>Run it on your own server</h2>
               <p className="lede">You need a server with Docker. The setup script asks a few questions, writes your secrets, and prints your first password.</p>
@@ -213,22 +227,27 @@ export default function Home() {
 
         {/* Roles */}
         <section id="teams">
-          <div className="wrap">
+          <div className="wrap" data-reveal>
             <h2>Four roles, clear limits</h2>
             <p className="lede">Investigations are private until you share them. Admins see what everything costs. Owners control sign-in and security policies.</p>
             <table className="roles">
-              <tbody>{ROLES.map(([r, d]) => <tr key={r}><th scope="row">{r}</th><td>{d}</td></tr>)}</tbody>
+              <tbody>{ROLES.map(([r, d], i) => (
+                <tr key={r}>
+                  <th scope="row"><span><i aria-hidden="true">{ROLES.map((_, j) => <b key={j} className={j <= i ? "on" : undefined} />)}</i>{r}</span></th>
+                  <td>{d}</td>
+                </tr>
+              ))}</tbody>
             </table>
           </div>
         </section>
 
         {/* Open source */}
         <section id="community">
-          <div className="wrap oss">
+          <div className="wrap oss" data-reveal>
             <div>
               <h2>Open source, in the open</h2>
               <p className="lede">Root Cause Console is free to use, change, and run in production, for any company. Read the code that touches your monitoring, and help shape where it goes next.</p>
-              <div className="license-box"><strong>Apache License 2.0</strong>The same license as Prometheus and Kubernetes. Use it commercially, modify it, and distribute it, with an explicit patent grant.</div>
+              <div className="license-box"><span className="ic"><Icon name="scale" /></span><strong>Apache License 2.0</strong><span>The same license as Prometheus and Kubernetes. Use it commercially, modify it, and distribute it, with an explicit patent grant.</span></div>
             </div>
             <div className="oss-links">
               {COMMUNITY.map(([href, title, text]) => (
@@ -240,7 +259,7 @@ export default function Home() {
 
         {/* FAQ */}
         <section id="faq">
-          <div className="wrap">
+          <div className="wrap faq-grid" data-reveal>
             <h2>Questions</h2>
             <div className="faq">
               {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
@@ -250,7 +269,8 @@ export default function Home() {
 
         {/* Final call to action */}
         <div className="band">
-          <div className="wrap band-in">
+          <div className="wrap band-in" data-reveal>
+            <Logo />
             <h2>Find the cause before the next page</h2>
             <div className="hero-actions">
               <a className="btn btn-primary" href="#quickstart">Get started</a>
@@ -285,6 +305,7 @@ export default function Home() {
           </div>
         </div>
       </footer>
+      <Reveal />
     </>
   );
 }

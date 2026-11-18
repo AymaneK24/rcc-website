@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { REPO, REPO_URL } from "@/lib/site";
-import { GitHubIcon, Logo } from "./icons";
+import { GitHubIcon, Icon, Logo } from "./icons";
 import { toggleTheme } from "./theme";
 
 const LINKS = [
@@ -33,17 +33,29 @@ function useStars() {
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const menuBtn = useRef<HTMLButtonElement>(null);
   const stars = useStars();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 16);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // The mobile menu closes on Escape (focus goes back to its button) and when the window grows past it.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); menuBtn.current?.focus(); } };
+    const mq = matchMedia("(min-width: 961px)");
+    const onWide = () => { if (mq.matches) setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    mq.addEventListener("change", onWide);
+    return () => { window.removeEventListener("keydown", onKey); mq.removeEventListener("change", onWide); };
+  }, [open]);
+
   return (
-    <header className={`nav${scrolled ? " scrolled" : ""}`}>
+    <header className={`nav${scrolled ? " scrolled" : ""}${open ? " menu-open" : ""}`}>
       <div className="wrap nav-in">
         <a className="brand" href="#top" aria-label="Root Cause Console home">
           <Logo />
@@ -59,14 +71,12 @@ export default function Nav() {
             {stars && <span data-stars>{stars}</span>}
           </a>
           <button className="icon-btn" type="button" aria-label="Switch between light and dark" onClick={toggleTheme}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-              <circle cx="12" cy="12" r="4.2" />
-              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
-            </svg>
+            <Icon name="sun" />
           </button>
           <a className="btn btn-primary" href="#quickstart">Get started</a>
-          <button className="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded={open} aria-controls="nav-links" onClick={() => setOpen((o) => !o)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          <button ref={menuBtn} className="icon-btn menu-btn" type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="nav-links" onClick={() => setOpen((o) => !o)}>
+            <Icon name="menu" className="bars" />
+            <Icon name="x" className="x" />
           </button>
         </div>
       </div>

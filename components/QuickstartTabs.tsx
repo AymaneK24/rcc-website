@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { docs, REPO_URL } from "@/lib/site";
 import CopyButton from "./CopyButton";
 
@@ -22,7 +22,23 @@ const TABS: { id: string; label: string; lines: Line[] }[] = [
     ["RCC_ALLOW_LOOPBACK_TARGETS=true python -m app"], ["ruff check . && pytest"]] },
 ];
 
-const pad = (lines: Line[]) => Math.max(...lines.map(([c]) => c.length)) + 2;
+/** A small shell highlighter: programs, flags, strings, VAR=value, and && / |. */
+function highlight(cmd: string) {
+  const out: React.ReactNode[] = [];
+  let atStart = true;
+  cmd.split(/(\s+)/).forEach((tok, i) => {
+    if (!tok) return;
+    if (/^\s+$/.test(tok)) { out.push(tok); return; }
+    let cls: string | undefined;
+    if (tok === "&&" || tok === "|") { cls = "o"; atStart = true; }
+    else if (atStart && /^[A-Z_][A-Z0-9_]*=/.test(tok)) cls = "v";
+    else if (atStart) { cls = "k"; atStart = false; }
+    else if (tok.startsWith("-")) cls = "f";
+    else if (/^["']/.test(tok)) cls = "s";
+    out.push(cls ? <span key={i} className={cls}>{tok}</span> : tok);
+  });
+  return out;
+}
 
 export default function QuickstartTabs() {
   const [active, setActive] = useState(0);
@@ -38,24 +54,24 @@ export default function QuickstartTabs() {
             onKeyDown={(e) => {
               if (e.key === "ArrowRight") select((i + 1) % TABS.length);
               if (e.key === "ArrowLeft") select((i - 1 + TABS.length) % TABS.length);
+              if (e.key === "Home") { e.preventDefault(); select(0); }
+              if (e.key === "End") { e.preventDefault(); select(TABS.length - 1); }
             }}>
             {t.label}
           </button>
         ))}
       </div>
       {TABS.map((t, i) => {
-        const width = pad(t.lines);
         const copyText = t.lines.map(([c]) => c).filter(Boolean).join("\n");
         return (
           <div key={t.id} className="tabpanel" role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={i !== active}>
             <pre><code>{t.lines.map(([cmd, comment], j) => (
-              <span key={j}>
-                {cmd}
-                {comment && <span className="c">{cmd ? " ".repeat(width - cmd.length) : ""}# {comment}</span>}
-                {"\n"}
-              </span>
+              <Fragment key={j}>
+                {comment && <span className="ln c"># {comment}</span>}
+                {cmd && <span className="ln cmd">{highlight(cmd)}</span>}
+              </Fragment>
             ))}</code></pre>
-            <CopyButton text={copyText} icon={false} />
+            <CopyButton text={copyText} />
           </div>
         );
       })}
