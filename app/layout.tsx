@@ -35,8 +35,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#08090c" },
-    { media: "(prefers-color-scheme: light)", color: "#f7f8fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#12201a" },
+    { media: "(prefers-color-scheme: light)", color: "#e3ebe0" },
   ],
 };
 
@@ -44,8 +44,8 @@ export const viewport: Viewport = {
 const themeScript = `try{var t=localStorage.getItem('rcc-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  // Self-hosted Geist (SIL OFL 1.1), declared in globals.css with font-display: swap.
-  preload("/fonts/Geist-Variable.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  // Self-hosted Mona Sans (SIL OFL 1.1), declared in globals.css with font-display: swap.
+  preload("/fonts/MonaSans-Variable.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <html lang="en" suppressHydrationWarning>
       <head>

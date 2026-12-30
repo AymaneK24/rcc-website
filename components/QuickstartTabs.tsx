@@ -22,24 +22,6 @@ const TABS: { id: string; label: string; lines: Line[] }[] = [
     ["RCC_ALLOW_LOOPBACK_TARGETS=true python -m app"], ["ruff check . && pytest"]] },
 ];
 
-/** A small shell highlighter: programs, flags, strings, VAR=value, and && / |. */
-function highlight(cmd: string) {
-  const out: React.ReactNode[] = [];
-  let atStart = true;
-  cmd.split(/(\s+)/).forEach((tok, i) => {
-    if (!tok) return;
-    if (/^\s+$/.test(tok)) { out.push(tok); return; }
-    let cls: string | undefined;
-    if (tok === "&&" || tok === "|") { cls = "o"; atStart = true; }
-    else if (atStart && /^[A-Z_][A-Z0-9_]*=/.test(tok)) cls = "v";
-    else if (atStart) { cls = "k"; atStart = false; }
-    else if (tok.startsWith("-")) cls = "f";
-    else if (/^["']/.test(tok)) cls = "s";
-    out.push(cls ? <span key={i} className={cls}>{tok}</span> : tok);
-  });
-  return out;
-}
-
 export default function QuickstartTabs() {
   const [active, setActive] = useState(0);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -68,7 +50,7 @@ export default function QuickstartTabs() {
             <pre><code>{t.lines.map(([cmd, comment], j) => (
               <Fragment key={j}>
                 {comment && <span className="ln c"># {comment}</span>}
-                {cmd && <span className="ln cmd">{highlight(cmd)}</span>}
+                {cmd && <span className="ln cmd">{cmd}</span>}
               </Fragment>
             ))}</code></pre>
             <CopyButton text={copyText} />

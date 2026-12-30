@@ -47,7 +47,7 @@ export default function Nav() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); menuBtn.current?.focus(); } };
-    const mq = matchMedia("(min-width: 961px)");
+    const mq = matchMedia("(min-width: 1141px)");
     const onWide = () => { if (mq.matches) setOpen(false); };
     window.addEventListener("keydown", onKey);
     mq.addEventListener("change", onWide);
