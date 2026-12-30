@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { REPO, REPO_URL } from "@/lib/site";
+import { DEMO_URL, REPO, REPO_URL } from "@/lib/site";
 import { GitHubIcon, Icon, Logo } from "./icons";
 import { toggleTheme } from "./theme";
 
 const LINKS = [
-  { href: "#demo", label: "Live demo" },
   { href: "#how", label: "How it works" },
   { href: "#features", label: "Features" },
-  { href: "#integrations", label: "Integrations" },
+  { href: "#integrations", label: "Tech specs" },
   { href: `${REPO_URL}/tree/main/app/docs`, label: "Docs" },
-  { href: "#community", label: "Community" },
+  { href: "#community", label: "Open source" },
+  { href: DEMO_URL, label: "Live demo" },
 ];
 
 function useStars() {
@@ -47,7 +47,7 @@ export default function Nav() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); menuBtn.current?.focus(); } };
-    const mq = matchMedia("(min-width: 1141px)");
+    const mq = matchMedia("(min-width: 1041px)");
     const onWide = () => { if (mq.matches) setOpen(false); };
     window.addEventListener("keydown", onKey);
     mq.addEventListener("change", onWide);
