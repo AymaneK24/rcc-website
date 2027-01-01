@@ -1,4 +1,4 @@
-/* The GitHub mark, the product logo, and three interface icons from Lucide (ISC license). */
+/* The GitHub mark, the product logo, and the interface icons from Lucide (ISC license). */
 type P = { className?: string };
 
 export const GitHubIcon = ({ className }: P) => (
@@ -19,6 +19,9 @@ const paths = {
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   play: <path d="M7 4.5v15l12-7.5z" />,
   pause: <path d="M8 5v14M16 5v14" />,
+  sound: <path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />,
+  muted: <path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6" />,
+  replay: <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5" />,
   x: <path d="M18 6 6 18M6 6l12 12" />,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></>,
 };

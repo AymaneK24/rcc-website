@@ -1,69 +1,17 @@
-"""Shoots the landing page's film and close-ups from the live demo (public/demo).
+"""Shoots the landing page's close-ups from the live demo (public/demo).
 
     npm run build && (cd out && python3 -m http.server 4174 &)
-    python3 tools/product-shots/shoot.py          # needs playwright, Pillow, and ffmpeg
-
-The page clock is stepped by hand, so every frame is exact however slow the machine is.
+    python3 tools/product-shots/shoot.py          # needs playwright and Pillow
 """
 import pathlib
-import shutil
-import subprocess
-import tempfile
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
 URL = "http://localhost:4174/demo/index.html?embed=1&tour=off"
 OUT = pathlib.Path(__file__).resolve().parents[2] / "public" / "shots"
-FPS = 30
 CLEAN = """.rcc-tour,.rcc-tour-pill,.rcc-banner{display:none!important}
 *{caret-color:transparent!important} ::-webkit-scrollbar{display:none}"""
-
-
-def film(browser, tmp):
-    page = browser.new_page(viewport={"width": 1120, "height": 700}, device_scale_factor=2, color_scheme="dark")
-    page.clock.install()
-    page.goto(URL + "#/investigate")
-    page.clock.run_for(3000)
-    page.wait_for_timeout(500)
-    page.add_style_tag(content=CLEAN)
-    n, y = 0, 0.0
-
-    def frame(target=None, ease=0.07):
-        nonlocal n, y
-        if target is not None:
-            y += (max(0, page.evaluate(target)) - y) * ease
-            page.evaluate(f"scrollTo({{top:{y},behavior:'instant'}})")
-        page.screenshot(path=f"{tmp}/{n:04d}.png")
-        n += 1
-        page.clock.run_for(1000 // FPS)
-
-    for _ in range(14):
-        frame()
-    page.locator("textarea").first.focus()
-    for char in "Why are checkout requests failing?":
-        page.keyboard.type(char)
-        frame()
-    for _ in range(10):
-        frame()
-    page.get_by_role("button", name="Investigate", exact=True).last.click()
-    # While it runs, the message box moves out of the way and the camera follows the newest evidence.
-    page.add_style_tag(content="form:has(textarea[placeholder^='Describe the problem']){position:static!important}")
-    follow = "(()=>{const a=[...document.querySelectorAll('.messages article')].pop();return a?a.getBoundingClientRect().bottom+scrollY-innerHeight+60:0})()"
-    for _ in range(330):
-        if page.locator(".verification").count():
-            break
-        frame(follow)
-    answer = "document.querySelector('.verification').getBoundingClientRect().top+scrollY-120"
-    for _ in range(110):
-        frame(answer, 0.09)
-    page.close()
-    print("frames", n)
-    src = ["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", f"{tmp}/%04d.png", "-an", "-pix_fmt", "yuv420p"]
-    subprocess.run([*src, "-vf", "scale=1920:1200:flags=lanczos", "-c:v", "libx264", "-preset", "veryslow", "-crf", "23", "-movflags", "+faststart", OUT / "film.mp4"], check=True)
-    subprocess.run([*src, "-vf", "scale=1920:1200:flags=lanczos", "-c:v", "libsvtav1", "-preset", "4", "-crf", "34", OUT / "film.webm"], check=True)
-    shutil.copy(f"{tmp}/0000.png", f"{tmp}/poster.png")
-    Image.open(f"{tmp}/poster.png").convert("RGB").resize((1920, 1200), Image.LANCZOS).save(OUT / "film.webp", quality=86, method=6)
 
 
 def shots(browser):
@@ -114,9 +62,8 @@ def shots(browser):
         page.close()
 
 
-with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
+with sync_playwright() as p:
     b = p.chromium.launch()
     OUT.mkdir(exist_ok=True)
     shots(b)
-    film(b, tmp)
     b.close()

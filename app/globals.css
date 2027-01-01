@@ -91,9 +91,20 @@ section p { text-wrap: pretty; }
 .film { position: relative; max-width: 1280px; margin: clamp(48px, 6vw, 88px) auto 0; }
 /* a display: black bezel, thin metal edge */
 .screen { padding: clamp(6px, .9vw, 13px); border-radius: clamp(14px, 2vw, 30px); background: #000; box-shadow: 0 0 0 1.5px light-dark(#b9bcc4, #4a4d55), 0 50px 90px -40px light-dark(#17181c73, #000); }
-.screen video { width: 100%; border-radius: clamp(8px, 1.2vw, 18px); background: #141518; }
-.film button { display: grid; place-items: center; width: 44px; height: 44px; margin: 20px auto 0; border: 0; border-radius: 50%; background: var(--tile); color: var(--ink); }
-.film button svg { width: 17px; height: 17px; }
+.reel { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: clamp(8px, 1.2vw, 18px); background: #1c1d21; }
+.reel video, .reel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.reel video { cursor: pointer; }
+.reel picture { pointer-events: none; transition: opacity .5s; }
+.reel[data-started] picture { opacity: 0; }
+.film-bar { display: flex; align-items: center; gap: 8px; max-width: 800px; margin: 20px auto 0; }
+.film-play { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--tile); color: var(--ink); cursor: pointer; }
+.film-play svg { width: 17px; height: 17px; }
+.chapters { display: grid; flex: 1; margin-left: 12px; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.chapters button { position: relative; height: 44px; padding: 0; border: 0; background: none; color: var(--body); font: 500 14px/1 var(--sans); text-align: left; cursor: pointer; }
+.chapters button::before, .chapters button::after { content: ""; position: absolute; inset: 7px 0 auto; height: 3px; border-radius: 2px; background: var(--rule); }
+.chapters button::after { background: #e5484d; transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
+.chapters span { position: absolute; left: 0; top: 20px; transition: color .2s; }
+.chapters button:hover span, .chapters [aria-current] span { color: var(--ink); }
 
 /* ---------- Statement ---------- */
 .statement { padding-inline: var(--gutter); }
@@ -195,9 +206,14 @@ footer { padding: 32px 0; background: var(--tile); font-size: 14px; letter-spaci
   :root { --radius: 22px; }
   body { font-size: 17px; }
   .btn { height: 48px; padding: 0 22px; font-size: 17px; }
-  /* the display fills more of a phone: show the left part of the screen, large enough to read */
-  .screen { overflow: hidden; }
-  .screen video { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 0 0; }
+  /* phones get their own cut of the film, laid out for a tall screen */
+  .reel { aspect-ratio: 4 / 5; }
+  .film-bar { gap: 6px; }
+  .chapters { gap: 4px; margin-left: 6px; }
+  .chapters button { font-size: 13px; }
+  .chapters span { opacity: 0; white-space: nowrap; }   /* only the current part is named */
+  .chapters [aria-current] span { opacity: 1; }
+  .chapters :last-child span { left: auto; right: 0; }
   .story-inline { padding: 18px; }
   .full .shot { width: 640px; max-width: none; }
   .big .shot { width: 480px; max-width: none; }
