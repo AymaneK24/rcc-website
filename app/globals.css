@@ -96,15 +96,9 @@ section p { text-wrap: pretty; }
 .reel video { cursor: pointer; }
 .reel picture { pointer-events: none; transition: opacity .5s; }
 .reel[data-started] picture { opacity: 0; }
-.film-bar { display: flex; align-items: center; gap: 8px; max-width: 800px; margin: 20px auto 0; }
+.film-bar { display: flex; justify-content: center; gap: 12px; margin-top: 20px; }
 .film-play { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--tile); color: var(--ink); cursor: pointer; }
 .film-play svg { width: 17px; height: 17px; }
-.chapters { display: grid; flex: 1; margin-left: 12px; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-.chapters button { position: relative; height: 44px; padding: 0; border: 0; background: none; color: var(--body); font: 500 14px/1 var(--sans); text-align: left; cursor: pointer; }
-.chapters button::before, .chapters button::after { content: ""; position: absolute; inset: 7px 0 auto; height: 3px; border-radius: 2px; background: var(--rule); }
-.chapters button::after { background: #e5484d; transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
-.chapters span { position: absolute; left: 0; top: 20px; transition: color .2s; }
-.chapters button:hover span, .chapters [aria-current] span { color: var(--ink); }
 
 /* ---------- Statement ---------- */
 .statement { padding-inline: var(--gutter); }
@@ -208,12 +202,6 @@ footer { padding: 32px 0; background: var(--tile); font-size: 14px; letter-spaci
   .btn { height: 48px; padding: 0 22px; font-size: 17px; }
   /* phones get their own cut of the film, laid out for a tall screen */
   .reel { aspect-ratio: 4 / 5; }
-  .film-bar { gap: 6px; }
-  .chapters { gap: 4px; margin-left: 6px; }
-  .chapters button { font-size: 13px; }
-  .chapters span { opacity: 0; white-space: nowrap; }   /* only the current part is named */
-  .chapters [aria-current] span { opacity: 1; }
-  .chapters :last-child span { left: auto; right: 0; }
   .story-inline { padding: 18px; }
   .full .shot { width: 640px; max-width: none; }
   .big .shot { width: 480px; max-width: none; }
